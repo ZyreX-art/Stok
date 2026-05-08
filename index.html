@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SO UNCLE JACK</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      background-color: #1a1a1a;
+      padding: 10px 15px;
+      text-align: center;
+      border-bottom: 3px solid #ff6b00;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      color: #ff6b00;
+      font-size: 22px;
+      letter-spacing: 3px;
+      text-shadow: 0 0 10px rgba(255,107,0,0.5);
+    }
+    .header .date-display {
+      color: #888;
+      font-size: 10px;
+      margin-top: 2px;
+    }
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    .left-panel {
+      width: 60%;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .right-panel {
+      width: 40%;
+      padding: 10px;
+      border-left: 2px solid #333;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+    .category-section {
+      margin-bottom: 8px;
+      background-color: #111;
+      border-radius: 8px;
+      padding: 8px;
+      border: 1px solid #333;
+    }
+    .category-title {
+      color: #ff6b00;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-bottom: 1px solid #333;
+      padding-bottom: 3px;
+    }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 5px;
+    }
+    .item-row {
+      display: flex;
+      align-items: center;
+      background-color: #1a1a1a;
+      padding: 4px 7px;
+      border-radius: 5px;
+      border: 1px solid #333;
+      transition: all 0.2s;
+    }
+    .item-row:hover {
+      border-color: #ff6b00;
+      background-color: #222;
+    }
+    .item-name {
+      flex: 1;
+      font-size: 10px;
+      color: #ddd;
+    }
+    .item-input {
+      width: 45px;
+      padding: 3px 4px;
+      background-color: #000;
+      border: 1px solid #555;
+      color: #fff;
+      border-radius: 3px;
+      text-align: center;
+      font-size: 10px;
+      margin-left: 3px;
+    }
+    .item-input:focus {
+      outline: none;
+      border-color: #ff6b00;
+      box-shadow: 0 0 5px rgba(255,107,0,0.3);
+    }
+    .unit-label {
+      font-size: 8px;
+      color: #666;
+      margin-left: 2px;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    .btn {
+      padding: 7px 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: bold;
+      transition: all 0.2s;
+      flex: 1;
+    }
+    .btn-primary {
+      background-color: #ff6b00;
+      color: #000;
+    }
+    .btn-primary:hover {
+      background-color: #ff8533;
+    }
+    .btn-secondary {
+      background-color: #333;
+      color: #fff;
+    }
+    .btn-secondary:hover {
+      background-color: #444;
+    }
+    .btn-danger {
+      background-color: #cc0000;
+      color: #fff;
+    }
+    .btn-danger:hover {
+      background-color: #e60000;
+    }
+    .btn-success {
+      background-color: #00aa00;
+      color: #fff;
+    }
+    .btn-success:hover {
+      background-color: #00cc00;
+    }
+    .btn-info {
+      background-color: #0066cc;
+      color: #fff;
+    }
+    .btn-info:hover {
+      background-color: #0088ff;
+    }
+    .btn-warning {
+      background-color: #cc8800;
+      color: #fff;
+    }
+    .btn-warning:hover {
+      background-color: #ffaa00;
+    }
+    .crud-section {
+      background-color: #111;
+      border-radius: 8px;
+      padding: 8px;
+      border: 1px solid #333;
+    }
+    .crud-title {
+      color: #ff6b00;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .crud-form {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .crud-input, .crud-select {
+      padding: 5px;
+      background-color: #1a1a1a;
+      border: 1px solid #444;
+      color: #fff;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+    .crud-input:focus, .crud-select:focus {
+      outline: none;
+      border-color: #ff6b00;
+    }
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+    .file-input-wrapper input[type=file] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .file-input-label {
+      display: block;
+      padding: 7px 10px;
+      background-color: #cc8800;
+      color: #fff;
+      border-radius: 5px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .file-input-label:hover {
+      background-color: #ffaa00;
+    }
+    .item-list {
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .crud-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 5px;
+      background-color: #1a1a1a;
+      margin-bottom: 2px;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+    .crud-item:hover {
+      background-color: #222;
+    }
+    .crud-item-name {
+      color: #ddd;
+    }
+    .crud-item-cat {
+      color: #888;
+      font-size: 8px;
+    }
+    .crud-actions {
+      display: flex;
+      gap: 2px;
+    }
+    .crud-btn {
+      padding: 2px 5px;
+      font-size: 9px;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .crud-btn-edit {
+      background-color: #0066cc;
+      color: #fff;
+    }
+    .crud-btn-delete {
+      background-color: #cc0000;
+      color: #fff;
+    }
+    .summary-box {
+      background-color: #111;
+      border-radius: 8px;
+      padding: 8px;
+      border: 1px solid #333;
+    }
+    .summary-title {
+      color: #ff6b00;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .summary-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      font-size: 10px;
+      border-bottom: 1px solid #222;
+    }
+    .summary-stat:last-child {
+      border-bottom: none;
+    }
+    .summary-label {
+      color: #888;
+    }
+    .summary-value {
+      color: #fff;
+      font-weight: bold;
+    }
+    .db-status {
+      background-color: #111;
+      border-radius: 8px;
+      padding: 6px 8px;
+      border: 1px solid #333;
+      font-size: 9px;
+      color: #888;
+      text-align: center;
+    }
+    .db-status.active {
+      color: #00cc00;
+      border-color: #00cc00;
+    }
+    .db-status.error {
+      color: #cc0000;
+      border-color: #cc0000;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.85);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background-color: #1a1a1a;
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #ff6b00;
+      max-width: 600px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      color: #ff6b00;
+      font-size: 16px;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .pdf-preview {
+      background-color: #fff;
+      color: #000;
+      padding: 15px;
+      border-radius: 4px;
+      font-family: Arial, sans-serif;
+    }
+    .pdf-preview h2 {
+      text-align: center;
+      color: #000;
+      margin-bottom: 6px;
+      font-size: 16px;
+    }
+    .pdf-preview .pdf-date {
+      text-align: center;
+      color: #666;
+      margin-bottom: 12px;
+      font-size: 10px;
+    }
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9px;
+    }
+    .pdf-table th {
+      background-color: #ff6b00;
+      color: #fff;
+      padding: 4px;
+      text-align: left;
+      border: 1px solid #cc5500;
+    }
+    .pdf-table td {
+      padding: 3px;
+      border: 1px solid #ccc;
+    }
+    .pdf-table tr:nth-child(even) {
+      background-color: #f5f5f5;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #00aa00;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 12px;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+    .toast.error {
+      background-color: #cc0000;
+    }
+    @media (max-width: 900px) {
+      .main-container {
+        flex-direction: column;
+      }
+      .left-panel, .right-panel {
+        width: 100%;
+        height: 50%;
+      }
+      .right-panel {
+        border-left: none;
+        border-top: 2px solid #333;
+      }
+      .items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>SO UNCLE JACK</h1>
+    <div class="date-display" id="currentDate"></div>
+  </div>
+  <div class="main-container">
+    <div class="left-panel" id="inventoryPanel"></div>
+    <div class="right-panel">
+      <div class="db-status" id="dbStatus">
+        Memuat database...
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-primary" onclick="previewPDF()">Preview</button>
+        <button class="btn btn-success" onclick="downloadPDF()">PDF</button>
+      </div>
+      <button class="btn btn-secondary" onclick="clearAll()">Clear All</button>
+      <button class="btn btn-danger" onclick="resetToDefault()">Reset Default</button>
+      <div class="action-buttons">
+        <button class="btn btn-info" onclick="exportDB()">Export</button>
+        <div class="file-input-wrapper">
+          <input type="file" id="importFile" accept=".json" onchange="importDB(this)">
+          <label class="file-input-label" for="importFile">Import</label>
+        </div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-title">
+          Ringkasan
+        </div>
+        <div class="summary-stat">
+          <span class="summary-label">Total Kategori:</span><span class="summary-value" id="totalCategories">0</span>
+        </div>
+        <div class="summary-stat">
+          <span class="summary-label">Total Item:</span><span class="summary-value" id="totalItems">0</span>
+        </div>
+        <div class="summary-stat">
+          <span class="summary-label">Sudah Diisi:</span><span class="summary-value" id="filledItems">0</span>
+        </div>
+        <div class="summary-stat">
+          <span class="summary-label">Belum Diisi:</span><span class="summary-value" id="emptyItems">0</span>
+        </div>
+      </div>
+      <div class="crud-section">
+        <div class="crud-title">
+          ⚙️ Kelola Barang
+        </div>
+        <div class="crud-form">
+          <input type="text" class="crud-input" id="newItemName" placeholder="Nama Barang...">
+          <select class="crud-select" id="newItemCategory">
+            <option value="">-- Pilih Kategori --</option>
+            <option value="BUMBU">BUMBU</option>
+            <option value="SAYUR">SAYUR</option>
+            <option value="BOTOL">BOTOL</option>
+            <option value="DAGING">DAGING</option>
+            <option value="TEPUNG">TEPUNG</option>
+            <option value="OPRASIONAL">OPRASIONAL</option>
+            <option value="MINUMAN">MINUMAN</option>
+          </select>
+          <button class="btn btn-primary" onclick="addItem()">➕ Tambah</button>
+          <button class="btn btn-secondary" id="updateBtn" style="display:none;" onclick="updateItem()">💾 Update</button>
+          <button class="btn btn-danger" id="cancelBtn" style="display:none;" onclick="cancelEdit()">❌ Batal</button>
+        </div>
+        <div class="item-list" id="crudItemList"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="pdfModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">Preview Laporan SO</span>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div id="pdfPreviewContent"></div>
+      <div style="margin-top:10px; text-align:center;">
+        <button class="btn btn-success" onclick="downloadPDF()">⬇ Download PDF</button>
+        <button class="btn btn-secondary" onclick="closeModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============================================
+    // DEFAULT DATA
+    // ============================================
+    const defaultData = {
+      "BUMBU": ["PAPPRIKA POW",
+        "GARLIC POW",
+        "ONION POW",
+        "JINTEN",
+        "PALA",
+        "KARI",
+        "THYME",
+        "OREGANO",
+        "BROWN SUGAR",
+        "KETUMBAR",
+        "LADA HITAM",
+        "PALA",
+        "KAYU MANIS",
+        "GARAM",
+        "MICIN",
+        "CHIPOW",
+        "PREMIX"],
+      "SAYUR": ["ROMAINE",
+        "TOMAT",
+        "TOMAT CERRY",
+        "BAWANG PUTIH",
+        "BOMBAY",
+        "COALSLAW"],
+      "BOTOL": ["L&P",
+        "CUKA APEL",
+        "MAYO KEWPIE",
+        "CAESAR MAYO",
+        "BIJI WIJEN",
+        "MINYAK WIJEN"],
+      "DAGING": ["WINGS",
+        "FILLET",
+        "BRISKET",
+        "PETTY VAKUM",
+        "PETTY BIASA"],
+      "TEPUNG": ["TERIGU",
+        "MAIZENA",
+        "KOBE"]
+    };
+
+    // ============================================
+    // INDEXEDDB SETUP
+    // ============================================
+    const DB_NAME = 'SO_UncleJack_DB';
+    const DB_VERSION = 1;
+    let db = null;
+    let inventoryData = {};
+    let editIndex = null;
+    let editCategory = null;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onerror = function(event) {
+          console.error('IndexedDB error:', event.target.error);
+          reject(event.target.error);
+        };
+
+        request.onsuccess = function(event) {
+          db = event.target.result;
+          console.log('IndexedDB opened successfully');
+          resolve(db);
+        };
+
+        request.onupgradeneeded = function(event) {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains('inventory')) {
+            database.createObjectStore('inventory', {
+              keyPath: 'id'
+            });
+          }
+          if (!database.objectStoreNames.contains('stokValues')) {
+            database.createObjectStore('stokValues', {
+              keyPath: 'key'
+            });
+          }
+        };
+      });
+    }
+
+    async function saveInventoryToDB() {
+      if (!db) return;
+      const transaction = db.transaction(['inventory'], 'readwrite');
+      const store = transaction.objectStore('inventory');
+      await new Promise((resolve, reject) => {
+        const request = store.put({
+          id: 'master', data: inventoryData
+        });
+        request.onsuccess = resolve;
+        request.onerror = reject;
+      });
+    }
+
+    async function loadInventoryFromDB() {
+      if (!db) return null;
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(['inventory'], 'readonly');
+        const store = transaction.objectStore('inventory');
+        const request = store.get('master');
+        request.onsuccess = function(event) {
+          resolve(event.target.result ? event.target.result.data: null);
+        };
+        request.onerror = reject;
+      });
+    }
+
+    async function saveStokValues() {
+      if (!db) return;
+      const values = {};
+      for (const [category, items] of Object.entries(inventoryData)) {
+        items.forEach((item, index) => {
+          const input = document.getElementById('input_' + category + '_' + index);
+          if (input && input.value.trim() !== '') {
+            values[category + '_' + index] = input.value.trim();
+          }
+        });
+      }
+      const transaction = db.transaction(['stokValues'],
+        'readwrite');
+      const store = transaction.objectStore('stokValues');
+      await new Promise((resolve, reject) => {
+        const request = store.put({
+          key: 'current', data: values
+        });
+        request.onsuccess = resolve;
+        request.onerror = reject;
+      });
+    }
+
+    async function loadStokValues() {
+      if (!db) return {};
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(['stokValues'], 'readonly');
+        const store = transaction.objectStore('stokValues');
+        const request = store.get('current');
+        request.onsuccess = function(event) {
+          resolve(event.target.result ? event.target.result.data: {});
+        };
+        request.onerror = reject;
+      });
+    }
+
+    // ============================================
+    // TOAST NOTIFICATION
+    // ============================================
+    function showToast(message, isError) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast' + (isError ? ' error': '') + ' show';
+      setTimeout(function() {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    document.addEventListener('DOMContentLoaded', async function() {
+      updateDate();
+
+      try {
+        await initDB();
+        document.getElementById('dbStatus').textContent = '✅ Database aktif (IndexedDB)';
+        document.getElementById('dbStatus').classList.add('active');
+
+        const savedData = await loadInventoryFromDB();
+        if (savedData && Object.keys(savedData).length > 0) {
+          inventoryData = savedData;
+        } else {
+          inventoryData = JSON.parse(JSON.stringify(defaultData));
+          await saveInventoryToDB();
+        }
+
+        renderInventory();
+        renderCrudList();
+
+        const savedValues = await loadStokValues();
+        for (const [key, value] of Object.entries(savedValues)) {
+          const input = document.getElementById('input_' + key);
+          if (input) input.value = value;
+        }
+
+        updateSummary();
+      } catch (e) {
+        console.error('DB init failed:', e);
+        document.getElementById('dbStatus').textContent = '⚠️ Mode offline (tanpa database)';
+        document.getElementById('dbStatus').classList.add('error');
+        inventoryData = JSON.parse(JSON.stringify(defaultData));
+        renderInventory();
+        renderCrudList();
+        updateSummary();
+      }
+    });
+
+    function updateDate() {
+      const now = new Date();
+      const options = {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      };
+      document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID',
+        options);
+    }
+
+    // ============================================
+    // RENDER FUNCTIONS
+    // ============================================
+    function renderInventory() {
+      const panel = document.getElementById('inventoryPanel');
+      panel.innerHTML = '';
+      for (const [category, items] of Object.entries(inventoryData)) {
+        const section = document.createElement('div');
+        section.className = 'category-section';
+        const title = document.createElement('div');
+        title.className = 'category-title';
+        title.textContent = category;
+        section.appendChild(title);
+        const grid = document.createElement('div');
+        grid.className = 'items-grid';
+        items.forEach((item, index) => {
+          const row = document.createElement('div');
+          row.className = 'item-row';
+          const name = document.createElement('span');
+          name.className = 'item-name';
+          name.textContent = item;
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.className = 'item-input';
+          input.id = 'input_' + category + '_' + index;
+          input.placeholder = '0';
+          input.min = '0';
+          input.step = '0.01';
+          input.oninput = function() {
+            updateSummary();
+            saveStokValues();
+          };
+          const unit = document.createElement('span');
+          unit.className = 'unit-label';
+          unit.textContent = 'qty';
+          row.appendChild(name);
+          row.appendChild(input);
+          row.appendChild(unit);
+          grid.appendChild(row);
+        });
+        section.appendChild(grid);
+        panel.appendChild(section);
+      }
+    }
+
+    function renderCrudList() {
+      const list = document.getElementById('crudItemList');
+      list.innerHTML = '';
+      for (const [category, items] of Object.entries(inventoryData)) {
+        items.forEach((item, index) => {
+          const div = document.createElement('div');
+          div.className = 'crud-item';
+          const info = document.createElement('div');
+          info.innerHTML = '<span class="crud-item-name">' + item + '</span> <span class="crud-item-cat">[' + category + ']</span>';
+          const actions = document.createElement('div');
+          actions.className = 'crud-actions';
+          const editBtn = document.createElement('button');
+          editBtn.className = 'crud-btn crud-btn-edit';
+          editBtn.textContent = '✎';
+          editBtn.onclick = function() {
+            startEdit(category, index);
+          };
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'crud-btn crud-btn-delete';
+          deleteBtn.textContent = '🗑';
+          deleteBtn.onclick = function() {
+            deleteItem(category, index);
+          };
+          actions.appendChild(editBtn);
+          actions.appendChild(deleteBtn);
+          div.appendChild(info);
+          div.appendChild(actions);
+          list.appendChild(div);
+        });
+      }
+    }
+
+    // ============================================
+    // CRUD OPERATIONS (with DB persistence)
+    // ============================================
+    async function addItem() {
+      const name = document.getElementById('newItemName').value.trim();
+      const category = document.getElementById('newItemCategory').value;
+      if (!name || !category) {
+        alert('Silakan isi nama barang dan pilih kategori!'); return;
+      }
+      if (!inventoryData[category]) inventoryData[category] = [];
+      inventoryData[category].push(name);
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemCategory').value = '';
+      await saveInventoryToDB();
+      renderInventory();
+      renderCrudList();
+      updateSummary();
+      showToast('Barang berhasil ditambahkan!');
+    }
+
+    function startEdit(category, index) {
+      const item = inventoryData[category][index];
+      document.getElementById('newItemName').value = item;
+      document.getElementById('newItemCategory').value = category;
+      editIndex = index;
+      editCategory = category;
+      document.getElementById('updateBtn').style.display = 'block';
+      document.getElementById('cancelBtn').style.display = 'block';
+    }
+
+    async function updateItem() {
+      const name = document.getElementById('newItemName').value.trim();
+      const category = document.getElementById('newItemCategory').value;
+      if (!name || !category) {
+        alert('Silakan isi nama barang dan pilih kategori!'); return;
+      }
+      inventoryData[editCategory].splice(editIndex, 1);
+      if (inventoryData[editCategory].length === 0) delete inventoryData[editCategory];
+      if (!inventoryData[category]) inventoryData[category] = [];
+      inventoryData[category].push(name);
+      cancelEdit();
+      await saveInventoryToDB();
+      renderInventory();
+      renderCrudList();
+      updateSummary();
+      showToast('Barang berhasil diupdate!');
+    }
+
+    function cancelEdit() {
+      editIndex = null;
+      editCategory = null;
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemCategory').value = '';
+      document.getElementById('updateBtn').style.display = 'none';
+      document.getElementById('cancelBtn').style.display = 'none';
+    }
+
+    async function deleteItem(category, index) {
+      if (!confirm('Yakin ingin menghapus barang ini?')) return;
+      inventoryData[category].splice(index, 1);
+      if (inventoryData[category].length === 0) delete inventoryData[category];
+      await saveInventoryToDB();
+      renderInventory();
+      renderCrudList();
+      updateSummary();
+      showToast('Barang berhasil dihapus!');
+    }
+
+    // ============================================
+    // SUMMARY & UTILITIES
+    // ============================================
+    function updateSummary() {
+      let totalCategories = Object.keys(inventoryData).length;
+      let totalItems = 0;
+      let filledItems = 0;
+      for (const [category, items] of Object.entries(inventoryData)) {
+        totalItems += items.length;
+        items.forEach((item, index) => {
+          const input = document.getElementById('input_' + category + '_' + index);
+          if (input && input.value.trim() !== '') filledItems++;
+        });
+      }
+      document.getElementById('totalCategories').textContent = totalCategories;
+      document.getElementById('totalItems').textContent = totalItems;
+      document.getElementById('filledItems').textContent = filledItems;
+      document.getElementById('emptyItems').textContent = totalItems - filledItems;
+    }
+
+    async function clearAll() {
+      if (!confirm('Yakin ingin mengosongkan semua input?')) return;
+      document.querySelectorAll('.item-input').forEach(input => input.value = '');
+      await saveStokValues();
+      updateSummary();
+      showToast('Semua input dikosongkan!');
+    }
+
+    async function resetToDefault() {
+      if (!confirm('Yakin ingin mengembalikan ke data default? Semua perubahan akan hilang!')) return;
+      inventoryData = JSON.parse(JSON.stringify(defaultData));
+      await saveInventoryToDB();
+      await saveStokValues();
+      renderInventory();
+      renderCrudList();
+      updateSummary();
+      showToast('Data direset ke default!');
+    }
+
+    // ============================================
+    // EXPORT DATABASE
+    // ============================================
+    async function exportDB() {
+      const data = {
+        inventory: inventoryData,
+        stokValues: await loadStokValues(),
+        exportedAt: new Date().toISOString(),
+        version: '1.0'
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SO_UncleJack_Backup_' + new Date().toLocaleDateString('id-ID').split('/').join('-') + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Database berhasil di-export!');
+    }
+
+    // ============================================
+    // IMPORT DATABASE
+    // ============================================
+    async function importDB(input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      if (!file.name.endsWith('.json')) {
+        showToast('File harus berformat .json!', true);
+        input.value = '';
+        return;
+      }
+
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+
+        if (!data.inventory) {
+          showToast('Format file tidak valid!', true);
+          input.value = '';
+          return;
+        }
+
+        if (!confirm('Yakin ingin import data? Data saat ini akan ditimpa!')) {
+          input.value = '';
+          return;
+        }
+
+        inventoryData = data.inventory;
+        await saveInventoryToDB();
+
+        renderInventory();
+        renderCrudList();
+
+        if (data.stokValues) {
+          for (const [key, value] of Object.entries(data.stokValues)) {
+            const inp = document.getElementById('input_' + key);
+            if (inp) inp.value = value;
+          }
+          await saveStokValues();
+        }
+
+        updateSummary();
+        showToast('Database berhasil di-import!');
+      } catch (e) {
+        console.error('Import error:', e);
+        showToast('Gagal import: ' + e.message, true);
+      }
+
+      input.value = '';
+    }
+
+    // ============================================
+    // PDF FUNCTIONS
+    // ============================================
+    function generatePDFContent() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+      const timeStr = now.toLocaleTimeString('id-ID', {
+        hour: '2-digit', minute: '2-digit'
+      });
+      let html = '<div class="pdf-preview"><h2>STOK OPNAME - UNCLE JACK</h2><div class="pdf-date">Tanggal: ' + dateStr + ' | Jam: ' + timeStr + '</div><table class="pdf-table"><thead><tr><th>No</th><th>Nama Barang</th><th>Kategori</th><th>Qty</th></tr></thead><tbody>';
+      let no = 1;
+      for (const [category, items] of Object.entries(inventoryData)) {
+        items.forEach((item, index) => {
+          const input = document.getElementById('input_' + category + '_' + index);
+          const qty = input ? input.value.trim(): '';
+          html += '<tr><td>' + (no++) + '</td><td>' + item + '</td><td>' + category + '</td><td style="text-align:center;font-weight:bold;">' + (qty || '-') + '</td></tr>';
+        });
+      }
+      html += '</tbody></table><div style="margin-top:12px;text-align:right;font-size:9px;color:#666;">Dibuat oleh: SO Uncle Jack System</div></div>';
+      return html;
+    }
+
+    function previewPDF() {
+      document.getElementById('pdfPreviewContent').innerHTML = generatePDFContent();
+      document.getElementById('pdfModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('pdfModal').style.display = 'none';
+    }
+
+    async function downloadPDF() {
+      const {
+        jsPDF
+      } = window.jspdf;
+      const doc = new jsPDF('p', 'mm', 'a4');
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+      const timeStr = now.toLocaleTimeString('id-ID', {
+        hour: '2-digit', minute: '2-digit'
+      });
+
+      doc.setFontSize(18);
+      doc.setTextColor(255, 107, 0);
+      doc.text('STOK OPNAME - UNCLE JACK', 105, 15, {
+        align: 'center'
+      });
+      doc.setFontSize(10);
+      doc.setTextColor(100, 100, 100);
+      doc.text('Tanggal: ' + dateStr + ' | Jam: ' + timeStr, 105, 22, {
+        align: 'center'
+      });
+
+      let y = 30;
+      let no = 1;
+
+      for (const [category, items] of Object.entries(inventoryData)) {
+        if (y > 275) {
+          doc.addPage(); y = 15;
+        }
+        doc.setFillColor(255, 107, 0);
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(11);
+        doc.rect(10, y, 190, 7, 'F');
+        doc.text(category, 15, y + 5);
+        y += 7;
+
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(9);
+        items.forEach((item, index) => {
+          const input = document.getElementById('input_' + category + '_' + index);
+          const qty = input ? input.value.trim(): '';
+          if (y > 280) {
+            doc.addPage(); y = 15;
+          }
+          if (no % 2 === 0) {
+            doc.setFillColor(240, 240, 240);
+            doc.rect(10, y, 190, 6, 'F');
+          }
+          doc.text(String(no), 12, y + 4);
+          doc.text(item, 25, y + 4);
+          doc.text(qty || '-', 185, y + 4, {
+            align: 'right'
+          });
+          y += 6;
+          no++;
+        });
+        y += 3;
+      }
+
+      doc.setFontSize(8);
+      doc.setTextColor(150,
+        150,
+        150);
+      doc.text('Dibuat oleh: SO Uncle Jack System',
+        105,
+        290,
+        {
+          align: 'center'
+        });
+
+      const filename = 'SO_Uncle_Jack_' + dateStr.split('/').join('-') + '.pdf';
+      doc.save(filename);
+      showToast('PDF berhasil di-download!');
+    }
+
+    document.getElementById('pdfModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+  </script>
+</body>
+</html>
